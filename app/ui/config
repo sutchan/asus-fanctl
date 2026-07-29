@@ -1,0 +1,12 @@
+{
+  ".url": {
+    "AsustorControl.Application": {
+      "title": "AS6604T 风扇指示灯控制",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "http",
+      "url": "/cgi/ThirdParty/AsustorControl/index.cgi/",
+      "allUsers": true
+    }
+  }
+}

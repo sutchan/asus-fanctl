@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AS6604T 风扇指示灯控制</title>
+  <style>
+    :root {
+      --bg: #1a1d23;
+      --card-bg: #22262e;
+      --border: #2d3240;
+      --text: #e4e6eb;
+      --text-secondary: #9ba1ad;
+      --accent: #4f8cff;
+      --accent-hover: #3a6fdd;
+      --green: #34c759;
+      --red: #ff453a;
+      --orange: #ff9f0a;
+      --radius: 12px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 .icon { font-size: 28px; }
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .card-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .card-value.temp { color: var(--orange); }
+    .card-value.rpm { color: var(--accent); }
+    .card-value.pwm { color: var(--green); }
+    .card-unit {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+    .section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .section h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .led-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .led-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.03);
+      font-size: 13px;
+    }
+    .led-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .led-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .led-dot.off { background: #555; }
+    .bar-container {
+      background: rgba(255,255,255,0.06);
+      border-radius: 8px;
+      height: 24px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .bar-fill {
+      background: linear-gradient(90deg, var(--green), var(--orange));
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.5s ease;
+    }
+    .info-text {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .status-badge.ok { background: rgba(52,199,89,0.15); color: var(--green); }
+    .status-badge.warn { background: rgba(255,159,10,0.15); color: var(--orange); }
+    .refresh-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      text-align: center;
+    }
+    .loading { animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <span class="icon">🖥️</span> AS6604T 风扇指示灯控制
+    </h1>
+    <p class="subtitle">实时监控系统温度、风扇转速，查看LED指示灯状态</p>
+
+    <!-- Status Cards -->
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">🌡️ 系统温度</div>
+        <div class="card-value temp" id="sysTemp">--<span class="card-unit">°C</span></div>
+      </div>
+      <div class="card">
+        <div class="card-label">🌀 风扇转速</div>
+        <div class="card-value rpm" id="fanRpm">--<span class="card-unit">RPM</span></div>
+      </div>
+      <div class="card">
+        <div class="card-label">📊 PWM占空比</div>
+        <div class="card-value pwm" id="fanPwm">--<span class="card-unit">/255</span></div>
+      </div>
+    </div>
+
+    <!-- Fan Speed Bar -->
+    <div class="section">
+      <h2>📈 风扇转速可视化</h2>
+      <div class="bar-container">
+        <div class="bar-fill" id="fanBar" style="width: 0%"></div>
+      </div>
+      <div class="info-text" style="display: flex; justify-content: space-between;">
+        <span>0 PWM</span> <span id="barLabel">-- PWM</span> <span>255 PWM</span>
+      </div>
+    </div>
+
+    <!-- LED Status -->
+    <div class="section">
+      <h2>💡 前面板LED状态</h2>
+      <div class="led-grid" id="ledGrid">
+        <div class="led-item loading">加载中...</div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="section">
+      <h2>ℹ️ 说明</h2>
+      <div class="info-text">
+        <p>此仪表盘显示AS6604T/AS6704T系列NAS的风扇和LED实时状态。</p>
+        <p style="margin-top:8px;">• 风扇控制通过 <code>asustor_it87</code> 驱动实现，PWM值范围 0-255</p>
+        <p>• LED控制通过 <code>/sys/class/leds/</code> 接口实现</p>
+        <p style="margin-top:8px;">• 如需修改风扇策略和LED设置，请在应用中心 → 本应用 → 设置中调整</p>
+        <p>• 驱动安装后需要<b>重启设备</b>以使模块生效</p>
+      </div>
+    </div>
+
+    <div class="refresh-time" id="refreshTime">最后刷新: --</div>
+  </div>
+
+  <script>
+    async function fetchStatus() {
+      try {
+        const resp = await fetch('/cgi/ThirdParty/AsustorControl/index.cgi/api/status');
+        const data = await resp.json();
+        
+        document.getElementById('sysTemp').innerHTML = data.sys_temp + '<span class="card-unit">°C</span>';
+        document.getElementById('fanRpm').innerHTML = data.fan_rpm + '<span class="card-unit">RPM</span>';
+        document.getElementById('fanPwm').innerHTML = data.fan_pwm + '<span class="card-unit">/255</span>';
+        
+        // Update bar
+        const pwm = parseInt(data.fan_pwm);
+        if (!isNaN(pwm)) {
+          const pct = Math.round(pwm / 255 * 100);
+          document.getElementById('fanBar').style.width = pct + '%';
+          document.getElementById('barLabel').textContent = data.fan_pwm + ' PWM';
+        }
+      } catch(e) {
+        console.error('Status fetch error:', e);
+      }
+
+      // Fetch LED status
+      try {
+        const ledResp = await fetch('/cgi/ThirdParty/AsustorControl/index.cgi/api/leds');
+        const ledData = await ledResp.json();
+        const grid = document.getElementById('ledGrid');
+        grid.innerHTML = ledData.leds.map(led => {
+          const isOn = led.brightness > 0;
+          return `<div class="led-item">
+            <span class="led-dot ${isOn ? 'on' : 'off'}"></span>
+            <span>${led.name}</span>
+          </div>`;
+        }).join('');
+      } catch(e) {
+        console.error('LED fetch error:', e);
+      }
+
+      document.getElementById('refreshTime').textContent = 
+        '最后刷新: ' + new Date().toLocaleTimeString('zh-CN');
+    }
+
+    // Initial fetch
+    fetchStatus();
+    
+    // Auto-refresh every 5 seconds
+    setInterval(fetchStatus, 5000);
+  </script>
+</body>
+</html>

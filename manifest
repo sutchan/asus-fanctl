@@ -1,0 +1,19 @@
+appname="AsustorControl"
+version="1.0.0"
+display_name="AS6604T 风扇指示灯控制"
+desc="华硕AS6604T/AS6704T系列NAS的风扇控制和前面板LED指示灯控制。<br>安装驱动后可通过Web界面配置风扇转速策略和LED行为，无需命令行操作。"
+source="thirdparty"
+platform="x86"
+
+maintainer="Asustor Community"
+maintainer_url="https://github.com/mafredri/asustor-platform-driver"
+
+os_min_version=1.0.0
+
+desktop_uidir=ui
+desktop_applaunchname=AsustorControl.Application
+
+ctl_stop=false
+checkport=false
+disable_authorization_path=true
+install_type=root

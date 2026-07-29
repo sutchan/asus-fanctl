@@ -1,0 +1,6 @@
+#!/bin/bash
+# upgrade_init - runs before upgrade
+set -e
+echo "AsustorControl: Preparing upgrade..."
+pkill -f "fancontrol_daemon.sh" 2>/dev/null || true
+exit 0

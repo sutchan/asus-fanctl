@@ -1,0 +1,132 @@
+[
+  {
+    "stepTitle": "风扇控制设置",
+    "items": [
+      {
+        "type": "switch",
+        "field": "wizard_fan_enable",
+        "label": "启用风扇自动控制",
+        "initValue": "true"
+      },
+      {
+        "type": "text",
+        "field": "wizard_fan_target_temp",
+        "label": "目标CPU温度 (°C)",
+        "initValue": "50",
+        "rules": [
+          {"required": true, "message": "请输入目标温度"},
+          {"pattern": "^[0-9]+$", "message": "请输入数字"},
+          {"min": 30, "message": "最低30°C"},
+          {"max": 95, "message": "最高95°C"}
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_fan_min_pwm",
+        "label": "风扇最低转速PWM (0-255)",
+        "initValue": "60",
+        "rules": [
+          {"required": true, "message": "请输入最低PWM值"},
+          {"pattern": "^[0-9]+$", "message": "请输入数字"},
+          {"min": 0, "message": "最小0"},
+          {"max": 255, "message": "最大255"}
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_fan_max_pwm",
+        "label": "风扇最高转速PWM (0-255)",
+        "initValue": "255",
+        "rules": [
+          {"required": true, "message": "请输入最高PWM值"},
+          {"pattern": "^[0-9]+$", "message": "请输入数字"},
+          {"min": 0, "message": "最小0"},
+          {"max": 255, "message": "最大255"}
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_fan_hdd_threshold",
+        "label": "硬盘温度阈值 (°C)",
+        "initValue": "40",
+        "rules": [
+          {"required": true, "message": "请输入硬盘温度阈值"},
+          {"pattern": "^[0-9]+$", "message": "请输入数字"}
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_fan_check_interval",
+        "label": "温度检测间隔 (秒)",
+        "initValue": "10",
+        "rules": [
+          {"required": true, "message": "请输入检测间隔"},
+          {"pattern": "^[0-9]+$", "message": "请输入数字"},
+          {"min": 3, "message": "最小3秒"},
+          {"max": 300, "message": "最大300秒"}
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "风扇控制采用温度差平方算法，温度升高时快速提速，温度回落后缓慢降速。PWM值0=停止，255=全速。"
+      }
+    ]
+  },
+  {
+    "stepTitle": "LED指示灯设置",
+    "items": [
+      {
+        "type": "switch",
+        "field": "wizard_led_green_status",
+        "label": "绿色状态灯常亮（关闭闪烁）",
+        "initValue": "true"
+      },
+      {
+        "type": "select",
+        "field": "wizard_led_power_blue",
+        "label": "蓝色电源灯",
+        "initValue": "on",
+        "options": [
+          {"label": "常亮", "value": "on"},
+          {"label": "熄灭", "value": "off"}
+        ]
+      },
+      {
+        "type": "select",
+        "field": "wizard_led_usb_green",
+        "label": "绿色USB灯",
+        "initValue": "off",
+        "options": [
+          {"label": "常亮", "value": "on"},
+          {"label": "熄灭", "value": "off"},
+          {"label": "USB活动闪烁", "value": "usb-activity"}
+        ]
+      },
+      {
+        "type": "select",
+        "field": "wizard_led_lan_blue",
+        "label": "蓝色LAN灯",
+        "initValue": "on",
+        "options": [
+          {"label": "常亮", "value": "on"},
+          {"label": "熄灭", "value": "off"},
+          {"label": "网络链接指示", "value": "link"}
+        ]
+      },
+      {
+        "type": "select",
+        "field": "wizard_led_disk_green",
+        "label": "绿色硬盘灯",
+        "initValue": "off",
+        "options": [
+          {"label": "常亮", "value": "on"},
+          {"label": "熄灭", "value": "off"}
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "指示灯控制需要asustor-platform-driver驱动正确加载。安装后请重启设备使驱动生效。部分LED名称可能因设备型号而有差异。"
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+#!/bin/bash
+# config_init - runs before config change is applied
+set -e
+echo "AsustorControl: Preparing config change..."
+pkill -f "fancontrol_daemon.sh" 2>/dev/null || true
+exit 0

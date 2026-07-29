@@ -1,0 +1,14 @@
+#!/bin/bash
+# upgrade_callback - runs after upgrade
+set -e
+echo "AsustorControl: Upgrade complete. Rebuilding drivers..."
+# Re-run the install callback logic
+APP_DIR="$TRIM_APPDEST"
+DRIVER_DIR="$APP_DIR/driver"
+cd "$DRIVER_DIR"
+make clean 2>/dev/null || true
+make 2>&1 || echo "WARNING: Driver rebuild failed, existing modules may still work"
+make install 2>&1 || echo "WARNING: Driver install failed"
+depmod -a "$(uname -r)" 2>/dev/null || true
+echo "AsustorControl: Upgrade done."
+exit 0

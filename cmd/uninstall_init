@@ -1,0 +1,10 @@
+#!/bin/bash
+# uninstall_init - runs before uninstall
+# Kill running processes
+
+set -e
+
+echo "AsustorControl: Stopping services before uninstall..."
+pkill -f "fancontrol_daemon.sh" 2>/dev/null || true
+echo "AsustorControl: Services stopped."
+exit 0

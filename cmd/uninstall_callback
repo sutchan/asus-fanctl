@@ -1,0 +1,21 @@
+#!/bin/bash
+# uninstall_callback - runs after uninstall
+# Remove kernel modules
+
+set -e
+
+echo "AsustorControl: Cleaning up kernel modules..."
+
+KERNEL_VERSION=$(uname -r)
+
+# Remove installed modules
+rm -f "/lib/modules/$KERNEL_VERSION/kernel/drivers/platform/x86/asustor.ko"
+rm -f "/lib/modules/$KERNEL_VERSION/kernel/drivers/hwmon/asustor_it87.ko"
+rm -f "/lib/modules/$KERNEL_VERSION/kernel/drivers/gpio/asustor_gpio_it87.ko"
+
+# Update module dependencies
+depmod -a "$KERNEL_VERSION" 2>/dev/null || true
+
+echo "AsustorControl: Modules removed. You may want to reboot."
+echo "Note: lm-sensors and smartmontools are left installed as they may be used by other apps."
+exit 0

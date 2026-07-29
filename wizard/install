@@ -1,0 +1,11 @@
+[
+  {
+    "stepTitle": "设备确认",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "此应用适用于华硕AS6604T/AS6602T/AS6704T/AS6702T/AS6706T等使用IT8625E SuperIO芯片的NAS设备。<br><br>应用将自动编译安装asustor-platform-driver内核驱动，以启用风扇PWM控制和前面板LED控制。<br><br><b>注意：</b>安装完成后请<b>重启设备</b>以加载驱动模块。<br><br>如果您的设备不被自动识别，可以尝试通过force_device参数强制加载。"
+      }
+    ]
+  }
+]

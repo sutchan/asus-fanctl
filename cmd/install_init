@@ -1,0 +1,35 @@
+#!/bin/bash
+# install_init - runs before app files are installed
+# Check if this is a compatible ASUSTOR device
+
+set -e
+
+echo "AsustorControl: Checking device compatibility..."
+
+# Check DMI info
+MANUFACTURER=$(dmidecode -s system-manufacturer 2>/dev/null || echo "")
+PRODUCT=$(dmidecode -s system-product-name 2>/dev/null || echo "")
+
+echo "Manufacturer: $MANUFACTURER"
+echo "Product: $PRODUCT"
+
+# List of known compatible devices
+COMPATIBLE=false
+
+if [ "$MANUFACTURER" = "ASUSTOR Inc." ]; then
+    COMPATIBLE=true
+elif [ "$MANUFACTURER" = "Insyde" ] && [ "$PRODUCT" = "GeminiLake" ]; then
+    COMPATIBLE=true
+elif [ "$MANUFACTURER" = "Intel Corporation" ] && echo "$PRODUCT" | grep -qE "Jasper Lake"; then
+    COMPATIBLE=true
+fi
+
+if [ "$COMPATIBLE" = true ]; then
+    echo "AsustorControl: Compatible device detected."
+    exit 0
+fi
+
+echo "WARNING: This device may not be compatible with AsustorControl."
+echo "The app will still install but drivers may not work."
+echo "You can try force_device parameter if needed."
+exit 0

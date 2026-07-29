@@ -1,0 +1,27 @@
+#!/bin/bash
+# config_callback - runs after user changes config
+# Apply new settings
+
+set -e
+
+APP_DIR="$TRIM_APPDEST"
+LOG_FILE="$TRIM_TEMP_LOGFILE"
+
+echo "AsustorControl: Applying new configuration..." | tee -a "$LOG_FILE"
+
+# Restart fan control daemon with new settings
+if [ -f "$APP_DIR/bin/fancontrol_daemon.sh" ]; then
+    # Kill existing daemon
+    pkill -f "fancontrol_daemon.sh" 2>/dev/null || true
+    sleep 1
+    # Start new daemon with settings from wizard
+    nohup "$APP_DIR/bin/fancontrol_daemon.sh" >> "$APP_DIR/fancontrol.log" 2>&1 &
+    echo "Fan control daemon restarted." | tee -a "$LOG_FILE"
+fi
+
+# Apply LED settings
+if [ -f "$APP_DIR/bin/apply_led.sh" ]; then
+    bash "$APP_DIR/bin/apply_led.sh" 2>&1 | tee -a "$LOG_FILE"
+fi
+
+echo "AsustorControl: Configuration applied." | tee -a "$LOG_FILE"
