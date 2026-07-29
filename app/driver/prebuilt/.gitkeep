@@ -1,0 +1,9 @@
+
+install_callback 重构为完全自动化四阶段安装:
+  Phase 1: 自动检测系统并安装编译依赖 (make/gcc/linux-headers)
+  Phase 2: 优先使用预编译内核模块，回退到自动源码编译
+  Phase 3: 安装运行时依赖 (lm-sensors/smartmontools/i2c-tools)
+  Phase 4: 加载驱动模块、配置开机自启、启动守护进程
+
+新增 prebuilt/ 目录用于预编译内核模块(可选，加速安装)
+更新 manifest 版本 1.0.0 → 1.1.0" && git push origin master 2>&1

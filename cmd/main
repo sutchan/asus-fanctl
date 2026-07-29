@@ -1,39 +1,64 @@
 #!/bin/bash
 # cmd/main - handles start/stop/status for AsustorControl
-
-# Since ctl_stop=false, this script exists mainly for completeness
-# but will not show UI controls in App Center
+# Starts the Web dashboard + fan control daemon + LED control
 
 APP_DIR="$TRIM_APPDEST"
+WEB_PORT=7681
+WEB_BIN="$APP_DIR/server/asus-fanctl"
+FANCTL_BIN="/usr/local/bin/asustor-fancontrol"
+LED_BIN="/usr/local/bin/asustor-led"
 
 case "$1" in
     start)
-        echo "Starting AsustorControl services..."
-        # Apply LED settings
-        if [ -f "$APP_DIR/bin/apply_led.sh" ]; then
-            bash "$APP_DIR/bin/apply_led.sh" 2>/dev/null
+        echo "[AsustorControl] Starting services..."
+
+        # Start Web dashboard (port 7681)
+        if [ -f "$WEB_BIN" ]; then
+            # Kill any existing instance
+            pkill -f "asus-fanctl" 2>/dev/null || true
+            sleep 1
+            # Start web server (background)
+            cd "$APP_DIR/server"
+            PORT=$WEB_PORT nohup "$WEB_BIN" >> "$APP_DIR/web.log" 2>&1 &
+            echo "[AsustorControl] Web dashboard started on port $WEB_PORT"
+            echo "[AsustorControl] Open http://$(hostname -I 2>/dev/null | awk '{print $1}'):${WEB_PORT}"
+        else
+            echo "[AsustorControl] WARNING: Web binary not found at $WEB_BIN"
         fi
-        # Start fan control daemon if enabled
-        if [ "${wizard_fan_enable:-true}" = "true" ] && [ -f "$APP_DIR/bin/fancontrol_daemon.sh" ]; then
+
+        # Start fan control daemon
+        if [ -f "$FANCTL_BIN" ]; then
             pkill -f "fancontrol_daemon.sh" 2>/dev/null || true
-            nohup "$APP_DIR/bin/fancontrol_daemon.sh" >> "$APP_DIR/fancontrol.log" 2>&1 &
-            echo "Fan control daemon started."
+            sleep 1
+            nohup "$FANCTL_BIN" >> "$APP_DIR/fancontrol.log" 2>&1 &
+            echo "[AsustorControl] Fan control daemon started"
         fi
+
+        # Apply LED settings
+        if [ -f "$LED_BIN" ]; then
+            bash "$LED_BIN" 2>/dev/null || true
+            echo "[AsustorControl] LED settings applied"
+        fi
+
+        echo "[AsustorControl] All services started."
         exit 0
         ;;
     stop)
-        echo "Stopping AsustorControl services..."
+        echo "[AsustorControl] Stopping services..."
+        pkill -f "asus-fanctl" 2>/dev/null || true
         pkill -f "fancontrol_daemon.sh" 2>/dev/null || true
+        echo "[AsustorControl] All services stopped."
         exit 0
         ;;
     status)
-        if pgrep -f "fancontrol_daemon.sh" > /dev/null 2>&1; then
-            echo "Fan control daemon is running."
-            exit 0
-        else
-            echo "Fan control daemon is not running."
-            exit 3
-        fi
+        WEB_RUNNING=false
+        FAN_RUNNING=false
+        pgrep -f "asus-fanctl" > /dev/null 2>&1 && WEB_RUNNING=true
+        pgrep -f "fancontrol_daemon.sh" > /dev/null 2>&1 && FAN_RUNNING=true
+
+        echo "Web dashboard: $([ "$WEB_RUNNING" = true ] && echo "running on port $WEB_PORT" || echo "stopped")"
+        echo "Fan control:   $([ "$FAN_RUNNING" = true ] && echo "running" || echo "stopped")"
+        [ "$WEB_RUNNING" = true ] && exit 0 || exit 3
         ;;
     *)
         echo "Usage: $0 {start|stop|status}"
