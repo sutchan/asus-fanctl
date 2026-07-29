@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>asus-fanctl</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --accent: #0f3460;
+    --highlight: #e94560;
+    --green: #2ecc71;
+    --text: #eee;
+    --text-dim: #999;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .container { max-width: 640px; margin: 0 auto; padding: 20px; }
+
+  /* 登录页 */
+  .login-box {
+    max-width: 360px; margin: 80px auto; padding: 40px 30px;
+    background: var(--card); border-radius: 12px; text-align: center;
+  }
+  .login-box h1 { font-size: 1.8em; margin-bottom: 8px; }
+  .login-box .sub { color: var(--text-dim); font-size: 0.9em; margin-bottom: 24px; }
+  .login-box input {
+    width: 100%; padding: 12px; border: 1px solid var(--accent);
+    border-radius: 8px; background: var(--bg); color: var(--text);
+    font-size: 1em; margin-bottom: 16px; outline: none;
+  }
+  .login-box input:focus { border-color: var(--highlight); }
+  .login-box button {
+    width: 100%; padding: 12px; font-size: 1em; border: none;
+    border-radius: 8px; background: var(--highlight); color: #fff;
+    cursor: pointer; font-weight: bold;
+  }
+  .login-box button:hover { opacity: 0.85; }
+  .login-box .err { color: var(--highlight); font-size: 0.85em; margin-top: 8px; display: none; }
+
+  /* 主面板 */
+  .panel { display: none; }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 0; border-bottom: 1px solid var(--accent); margin-bottom: 20px;
+  }
+  .header h1 { font-size: 1.3em; }
+  .header .logout { color: var(--text-dim); cursor: pointer; font-size: 0.85em; }
+  .header .logout:hover { color: var(--highlight); }
+
+  .card {
+    background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 16px;
+  }
+  .card h2 { font-size: 1em; color: var(--text-dim); margin-bottom: 12px; }
+
+  /* 状态仪表盘 */
+  .gauge-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .gauge {
+    flex: 1; min-width: 120px; text-align: center; padding: 16px 8px;
+    background: var(--accent); border-radius: 10px;
+  }
+  .gauge .value { font-size: 2em; font-weight: bold; }
+  .gauge .label { font-size: 0.75em; color: var(--text-dim); margin-top: 4px; }
+  .gauge.temp .value { color: #ff6b6b; }
+  .gauge.fan .value { color: #74b9ff; }
+  .gauge.speed .value { color: var(--green); }
+
+  /* 模式切换 */
+  .mode-switch {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .mode-switch button {
+    flex: 1; padding: 10px; border: 1px solid var(--accent);
+    border-radius: 8px; background: transparent; color: var(--text);
+    cursor: pointer; font-size: 0.9em;
+  }
+  .mode-switch button.active {
+    background: var(--highlight); border-color: var(--highlight);
+  }
+  .mode-switch button:hover { border-color: var(--highlight); }
+
+  /* 滑块 */
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 8px;
+    border-radius: 4px; background: var(--accent); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px;
+    border-radius: 50%; background: var(--highlight); cursor: pointer;
+  }
+
+  /* 曲线编辑器 */
+  .curve-editor { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+  .curve-item {
+    display: contents;
+  }
+  .curve-item .temp-label {
+    color: var(--text-dim); font-size: 0.8em; align-self: center;
+  }
+  .curve-item input {
+    width: 60px; padding: 6px; border: 1px solid var(--accent);
+    border-radius: 6px; background: var(--bg); color: var(--text);
+    text-align: center; font-size: 0.9em;
+  }
+  .save-btn {
+    margin-top: 12px; padding: 10px 24px; border: none; border-radius: 8px;
+    background: var(--green); color: #fff; cursor: pointer; font-weight: bold;
+    font-size: 0.9em;
+  }
+  .save-btn:hover { opacity: 0.85; }
+
+  /* 密码修改 */
+  .pwd-row { display: flex; gap: 8px; }
+  .pwd-row input {
+    flex: 1; padding: 10px; border: 1px solid var(--accent);
+    border-radius: 8px; background: var(--bg); color: var(--text);
+    font-size: 0.9em; outline: none;
+  }
+  .pwd-row input:focus { border-color: var(--highlight); }
+  .pwd-row button {
+    padding: 10px 16px; border: none; border-radius: 8px;
+    background: var(--highlight); color: #fff; cursor: pointer;
+  }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #fff; padding: 10px 20px;
+    border-radius: 8px; font-size: 0.9em; z-index: 999; display: none;
+  }
+  .toast.err { background: var(--highlight); }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- 登录 -->
+  <div class="login-box" id="loginBox">
+    <h1>🌬️ asus-fanctl</h1>
+    <div class="sub">华硕NAS风扇温控</div>
+    <input type="password" id="pwdInput" placeholder="输入密码" onkeydown="if(event.key==='Enter')login()">
+    <button onclick="login()">登录</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <!-- 主面板 -->
+  <div class="panel" id="mainPanel">
+    <div class="header">
+      <h1>🌬️ asus-fanctl</h1>
+      <span class="logout" onclick="logout()">退出</span>
+    </div>
+
+    <!-- 状态仪表 -->
+    <div class="card">
+      <h2>设备状态</h2>
+      <div class="gauge-row">
+        <div class="gauge temp"><div class="value" id="gTemp">--</div><div class="label">CPU 温度 °C</div></div>
+        <div class="gauge fan"><div class="value" id="gRPM">--</div><div class="label">风扇转速 RPM</div></div>
+        <div class="gauge speed"><div class="value" id="gSpeed">--</div><div class="label">PWM %</div></div>
+      </div>
+    </div>
+
+    <!-- 控制 -->
+    <div class="card">
+      <h2>风扇控制</h2>
+      <div class="mode-switch">
+        <button id="btnAuto" onclick="setMode(false)">🌡️ 自动温控</button>
+        <button id="btnManual" onclick="setMode(true)">🔧 手动调速</button>
+      </div>
+      <div id="manualSlider" style="display:none;margin-top:12px">
+        <input type="range" id="speedSlider" min="5" max="100" value="50" oninput="onSlider(this.value)">
+        <div style="text-align:center;margin-top:8px;font-size:1.2em;font-weight:bold" id="speedLabel">50%</div>
+      </div>
+    </div>
+
+    <!-- 温度曲线 -->
+    <div class="card" id="curveCard">
+      <h2>温度-转速曲线</h2>
+      <div class="curve-editor" id="curveEditor"></div>
+      <button class="save-btn" onclick="saveCurve()">💾 保存曲线</button>
+    </div>
+
+    <!-- 密码修改 -->
+    <div class="card">
+      <h2>修改密码</h2>
+      <div class="pwd-row">
+        <input type="password" id="newPwd" placeholder="新密码">
+        <button onclick="changePwd()">确认</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+let authHeader = null;
+let currentMode = null;
+
+// === 登录 ===
+function login() {
+  const pwd = document.getElementById('pwdInput').value;
+  authHeader = 'Basic ' + btoa('admin:' + pwd);
+  fetch(API + '/status', {headers:{'Authorization':authHeader}})
+    .then(r => {
+      if (r.ok) {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('mainPanel').style.display = 'block';
+        loadStatus();
+        loadConfig();
+        setInterval(loadStatus, 3000);
+      } else {
+        document.getElementById('loginErr').textContent = '密码错误';
+        document.getElementById('loginErr').style.display = 'block';
+      }
+    })
+    .catch(e => {
+      document.getElementById('loginErr').textContent = '连接失败';
+      document.getElementById('loginErr').style.display = 'block';
+    });
+}
+
+function logout() {
+  authHeader = null;
+  document.getElementById('loginBox').style.display = 'block';
+  document.getElementById('mainPanel').style.display = 'none';
+  document.getElementById('pwdInput').value = '';
+}
+
+// === 状态刷新 ===
+function loadStatus() {
+  if (!authHeader) return;
+  fetch(API + '/status', {headers:{'Authorization':authHeader}})
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('gTemp').textContent = d.temperature != null ? d.temperature.toFixed(1) : '--';
+      document.getElementById('gRPM').textContent = d.fan_rpm != null ? d.fan_rpm : '--';
+      document.getElementById('gSpeed').textContent = d.speed_percent != null ? d.speed_percent + '%' : '--';
+    })
+    .catch(() => {});
+}
+
+// === 配置 ===
+function loadConfig() {
+  if (!authHeader) return;
+  fetch(API + '/config', {headers:{'Authorization':authHeader}})
+    .then(r => r.json())
+    .then(d => {
+      currentMode = d.manual;
+      updateModeUI(d.manual);
+      if (d.manual) {
+        document.getElementById('speedSlider').value = d.manual_speed;
+        document.getElementById('speedLabel').textContent = d.manual_speed + '%';
+      }
+      renderCurve(d.curve);
+    })
+    .catch(() => {});
+}
+
+function updateModeUI(manual) {
+  currentMode = manual;
+  document.getElementById('btnAuto').className = manual ? '' : 'active';
+  document.getElementById('btnManual').className = manual ? 'active' : '';
+  document.getElementById('manualSlider').style.display = manual ? 'block' : 'none';
+  document.getElementById('curveCard').style.display = manual ? 'none' : 'block';
+}
+
+async function setMode(manual) {
+  updateModeUI(manual);
+  await fetch(API + '/config', {
+    method: 'POST', headers: {'Authorization': authHeader, 'Content-Type': 'application/json'},
+    body: JSON.stringify({manual: manual, manual_speed: parseInt(document.getElementById('speedSlider').value)})
+  });
+}
+
+function onSlider(val) {
+  document.getElementById('speedLabel').textContent = val + '%';
+}
+
+// 滑块松开时提交
+document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('mouseup', () => {
+    if (currentMode) {
+      const val = document.getElementById('speedSlider').value;
+      fetch(API + '/set-speed', {
+        method: 'POST', headers: {'Authorization': authHeader, 'Content-Type': 'application/json'},
+        body: JSON.stringify({speed: parseInt(val)})
+      });
+    }
+  });
+  // 触摸设备
+  document.addEventListener('touchend', () => {
+    if (currentMode) {
+      const val = document.getElementById('speedSlider').value;
+      fetch(API + '/set-speed', {
+        method: 'POST', headers: {'Authorization': authHeader, 'Content-Type': 'application/json'},
+        body: JSON.stringify({speed: parseInt(val)})
+      });
+    }
+  });
+});
+
+// === 温度曲线 ===
+function renderCurve(curve) {
+  const container = document.getElementById('curveEditor');
+  const temps = ['t30','t40','t50','t60','t70','t80','t90'];
+  container.innerHTML = temps.map(t => {
+    const label = t.substring(1) + '°C';
+    return `<div class="curve-item">
+      <span class="temp-label">${label}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" min="0" max="100" value="${curve[t]||0}" oninput="this.nextElementSibling.textContent=this.value+'%'">
+        <span style="min-width:36px;text-align:right;font-size:0.8em">${curve[t]||0}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function saveCurve() {
+  const sliders = document.querySelectorAll('#curveEditor input[type=range]');
+  const temps = ['t30','t40','t50','t60','t70','t80','t90'];
+  const curve = {};
+  sliders.forEach((s, i) => { curve[temps[i]] = parseInt(s.value); });
+  fetch(API + '/config', {
+    method: 'POST', headers: {'Authorization': authHeader, 'Content-Type': 'application/json'},
+    body: JSON.stringify({curve: curve})
+  }).then(r => r.json()).then(() => showToast('曲线已保存')).catch(() => showToast('保存失败', true));
+}
+
+// === 修改密码 ===
+function changePwd() {
+  const pwd = document.getElementById('newPwd').value.trim();
+  if (!pwd) return;
+  fetch(API + '/password', {
+    method: 'POST', headers: {'Authorization': authHeader, 'Content-Type': 'application/json'},
+    body: JSON.stringify({password: pwd})
+  }).then(r => r.json())
+    .then(() => { showToast('密码已修改'); document.getElementById('newPwd').value = ''; })
+    .catch(() => showToast('修改失败', true));
+}
+
+// === Toast ===
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2000);
+}
+</script>
+</body>
+</html>
