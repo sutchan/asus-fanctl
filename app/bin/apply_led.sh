@@ -4,6 +4,13 @@
 
 set -e
 
+# 载入安装时写入的机型特定 env（如 AS6404T 的 wizard_led_disk_count=4）。
+# 该文件不存在时忽略，保持对其他机型的向后兼容。
+if [ -f /etc/asustor-control/asustor-control.env ]; then
+    # shellcheck disable=SC1091
+    . /etc/asustor-control/asustor-control.env
+fi
+
 echo "AsustorControl: Applying LED settings..."
 
 # ============================================================
@@ -142,14 +149,18 @@ esac
 # ============================================================
 # Green disk LEDs
 # ============================================================
+# disk_count: 实际盘位数，默认 6（兼容 AS66/AS67/AS54 等机型）。
+# AS6404T 为 4 盘位，安装流程会按机型写入 wizard_led_disk_count=4，
+# 避免访问不存在的 disk5/disk6 LED 节点。
+DISK_COUNT="${wizard_led_disk_count:-6}"
 case "${wizard_led_disk_green:-off}" in
     on)
-        for i in 1 2 3 4 5 6; do
+        for i in $(seq 1 "$DISK_COUNT"); do
             set_led "disk${i}:green" 1 2>/dev/null || true
         done
         ;;
     off)
-        for i in 1 2 3 4 5 6; do
+        for i in $(seq 1 "$DISK_COUNT"); do
             set_led "disk${i}:green" 0 2>/dev/null || true
         done
         ;;

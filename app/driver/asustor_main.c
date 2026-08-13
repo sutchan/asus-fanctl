@@ -313,7 +313,8 @@ struct asustor_driver_data {
 };
 
 #define VALID_OVERRIDE_NAMES                                                   \
-	"AS6xx, AS61xx, AS66xx, AS6702, AS6704, AS6706, FS6706, FS6712"
+	"AS6xx, AS61xx, AS66xx, AS6702, AS6704, AS6706, FS6706, FS6712"        \
+	", AS6404T (experimental, use AS61xx)"
 
 // NOTE: if you add another device here, update VALID_OVERRIDE_NAMES accordingly!
 
@@ -507,6 +508,22 @@ static const struct dmi_system_id asustor_systems[] = {
 			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "AS-6xxT"),
 		},
 		.driver_data = &asustor_600_driver_data,
+	},
+
+	// AS6404T is an Apollo Lake (Celeron J3455) platform. Its exact DMI
+	// strings are not yet verified on real hardware, so this is a best-effort
+	// placeholder match. The GPIO/LED layout is borrowed from the AS61xx table
+	// (asustor_6100_driver_data) as an EXPERIMENTAL default and will likely need
+	// adjustment once confirmed on real hardware.
+	// TODO(AS6404T): confirm via `dmidecode -s system-manufacturer`,
+	// `dmidecode -s system-product-name` and `gpioinfo`, then replace the strings
+	// below and split out a dedicated asustor_6400_driver_data table.
+	{
+		.matches = {
+			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Insyde"),
+			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "Apollolake"),
+		},
+		.driver_data = &asustor_6100_driver_data,
 	},
 	{}
 };

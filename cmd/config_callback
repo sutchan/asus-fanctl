@@ -21,6 +21,11 @@ fi
 
 # Apply LED settings
 if [ -f "$APP_DIR/bin/apply_led.sh" ]; then
+    # 注入机型特定 env（如 AS6404T 的 4 盘位设置）
+    if [ -f /etc/asustor-control/asustor-control.env ]; then
+        # shellcheck disable=SC1091
+        . /etc/asustor-control/asustor-control.env
+    fi
     bash "$APP_DIR/bin/apply_led.sh" 2>&1 | tee -a "$LOG_FILE"
 fi
 

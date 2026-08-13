@@ -37,6 +37,7 @@ On many systems, ASUSTOR uses a mix of IT87 and CPU GPIOs to control leds and bu
 - AS6702T, AS6704T, AS6706T
 - AS5402T, AS5404T (NOT TESTED!)
 - FS6706T, FS6712X
+- AS6404T (EXPERIMENTAL - Apollo Lake, GPIO layout borrowed from AS61xx, needs real-hardware verification)
 - .. possibly more, if they're similar enough.
 
 The following DMI system-manufacturer / system-product-name combinations are currently supported
@@ -45,6 +46,13 @@ The following DMI system-manufacturer / system-product-name combinations are cur
     - Identified by `asustor` kernel module as **"AS6xx"**
 * "Insyde" / "AS61xx"
     - Identified by `asustor` kernel module as **"AS61xx"**
+* "Insyde" / "Apollolake" (EXPERIMENTAL placeholder for AS6404T / Apollo Lake)
+    - **Not yet verified on real hardware.** The DMI strings are a best-effort guess.
+      AS6404T currently reuses the **"AS61xx"** GPIO/LED layout as a temporary default.
+    - You can also force detection with `force_device=AS61xx` (see
+      [Override detection](#override-detection-of-asustor-device-by-asustor-kernel-module)).
+    - TODO: confirm `dmidecode -s system-manufacturer` / `system-product-name` and `gpioinfo`
+      on a real AS6404T, then split out a dedicated `asustor_6400` driver data table.
 * "Insyde" / "GeminiLake"
     - These are the *Lockerstor* AS66xxT devices, like AS6604T
         - *maybe also others like Nimbustor AS520xT?*

@@ -47,7 +47,29 @@ app/driver/prebuilt/
 
 - AS6602T / AS6604T / AS6702T / AS6704T / AS6706T
 - AS5402T / AS5404T
+- AS6404T（试验性，Apollo Lake 平台，4 盘位，GPIO/LED 布局暂复用 AS61xx，需真机验证）
+
+## AS6404T 试验性支持说明
+
+AS6404T 为 **4 盘位** Apollo Lake（Celeron J3455）机型。由于驱动尚未收录经真机验证的 DMI 匹配与 GPIO 表，目前采用以下临时方案：
+
+- 安装时自动探测 DMI（`system-manufacturer`/`system-product-name` 含 `Apollolake` 或 `AS6404T`），并通过 `force_device=AS61xx` 复用 AS61xx 的 GPIO/LED 布局。
+- LED 脚本按实际盘位数（4）操作 `disk1..disk4` 绿色指示灯，不会访问不存在的 disk5/6 节点。
+- 安装过程中会自动运行 `app/bin/diag_as6404t.sh` 收集硬件信息，结果写入安装日志，用于后续将占位方案替换为经真机验证的 DMI/GPIO 表。
+
+如你拥有该机型并希望完善支持，可手动运行诊断并将输出反馈给开发者：
+
+```bash
+sudo bash /usr/local/asustor-control/bin/diag_as6404t.sh > diag_as6404t.txt 2>&1
+```
+
+> 注意：试验性支持下，前面板指示灯、电源键、磁盘告警等功能可能不完全可用，风扇温控可正常工作。
 - 其他使用 IT8625E SuperIO 芯片的华硕 NAS
+
+## 文档
+
+- [CHANGELOG.md](./CHANGELOG.md) — 版本变更记录
+- [项目规范文档](./docs/README.md) — 架构、编码、驱动、安装框架、版本与 Git 规范
 
 ## 致谢
 
